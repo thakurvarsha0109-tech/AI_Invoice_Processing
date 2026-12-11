@@ -24,3 +24,11 @@ Thumbs.db
 
 # Generated distribution archive
 AI_Invoice_Processing_Project.zip
+
+# Python environment
+.venv/
+__pycache__/
+
+# API secrets
+.env
+
