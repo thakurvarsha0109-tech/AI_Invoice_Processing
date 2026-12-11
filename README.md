@@ -1,102 +1,202 @@
-# AI Invoice Processing & Finance Operations Assistant
+# 🧾 AI Invoice Processing & Finance Operations Assistant
 
-A workshop-friendly Streamlit app for Gemini invoice extraction, image/PDF OCR-style processing, human review, approval tracking, payment status, audit history, finance dashboards, and Excel/CSV exports.
+An AI-powered invoice processing application built with **Python, Streamlit, Google Gemini, and SQLite**. It extracts structured information from invoices, supports human review and approval workflows, tracks payment status, and provides finance dashboards and exportable reports.
 
-> **Use synthetic invoices only.** Invoice text or images are sent to Gemini. The app saves structured invoice fields and audit history, not original PDFs/images or extracted raw text. This is a teaching demo, not a production accounting/tax system or multi-user finance platform.
+🌐 **Live Demo:** [AI Invoice Processing](https://aiinvoiceprocessing-varshathakur.streamlit.app/)
 
-## Features
+## 🚀 Features
 
-- Side-by-side document preview: Streamlit PDF viewer for PDFs and inline image preview for PNG/JPEG.
-- Local PDF pipeline: `pdfplumber` extracts text/tables, `pypdf` validates page count/encryption and provides fallback, then extracted text goes to Gemini. Scanned PDFs/images use Gemini vision/OCR-style processing.
-- Editable review of vendor, GSTIN, invoice number, dates, currency, amounts, and line items.
-- Validation for missing fields, basic GSTIN format, dates, negative totals, and subtotal/tax arithmetic.
-- Duplicate detection by file hash and normalized vendor + invoice number.
-- Human approval queue, audit trail, and manual paid/unpaid tracking; no payment is initiated.
-- Dashboard for totals by currency, approvals, unpaid balances, overdue invoices, and upcoming due dates.
-- Excel workbook and CSV export; invoice Q&A grounded on selected records.
-- SQLite-only storage to keep the three-hour workshop simple.
+### 1. AI-Powered Invoice Extraction
+- Upload PDF, PNG, and JPEG invoices.
+- Extract PDF text and tables locally using `pdfplumber` and `pypdf`.
+- Use Google Gemini for structured invoice extraction.
+- Process scanned PDFs and invoice images using Gemini vision capabilities.
+- Extract vendor details, GSTIN, invoice number, dates, currency, totals, and line items.
 
-INR approval lanes are demo suggestions only: below ₹10,000 → Manager; ₹10,000–₹50,000 → Finance manager; above ₹50,000 → Admin. GSTIN checking is format-only, not portal verification or tax advice.
+### 2. Invoice Review & Validation
+- Review and edit extracted invoice information before saving.
+- Validate required fields and invoice dates.
+- Perform basic GSTIN format checks.
+- Check subtotal, tax, and total arithmetic.
+- Detect duplicate invoices using file hashes and normalized vendor/invoice identifiers.
 
-## Full visual setup guide
+### 3. Finance Operations
+- Human approval and rejection workflow.
+- Track paid and unpaid invoices.
+- Maintain invoice activity and audit history.
+- Suggest approval lanes based on configurable INR thresholds.
 
-Open `PROJECT_SETUP_GUIDE.html` in a browser. It covers Gemini API key setup, local development, GitHub, Streamlit Community Cloud, secrets, verification, and troubleshooting.
+### 4. Finance Dashboard
+- View invoice totals grouped by currency.
+- Monitor pending approvals.
+- Track unpaid balances and overdue invoices.
+- View upcoming payment due dates.
+- Ask questions about selected invoice records.
 
-## Run locally (Windows PowerShell)
+### 5. Reports & Export
+- Export invoice data to Excel workbooks.
+- Export invoice records as CSV files.
 
-1. Install Python 3.11 or newer.
-2. In PowerShell, create a virtual environment and install packages:
+## 🛠️ Technology Stack
 
-   ```powershell
-   cd "C:\path\to\AI_Invoice_Processing"
-   py -3 -m venv .venv
-   .\.venv\Scripts\Activate.ps1
-   python -m pip install -r requirements.txt
-   ```
+| Technology | Purpose |
+|---|---|
+| Python | Core application logic |
+| Streamlit | Interactive web application |
+| Google Gemini API | AI-based invoice extraction and Q&A |
+| pdfplumber | PDF text and table extraction |
+| pypdf | PDF validation and fallback extraction |
+| SQLite | Local database storage |
+| SQLAlchemy | Database models and operations |
+| Pandas | Data processing |
+| OpenPyXL | Excel report generation |
+| Git & GitHub | Version control and project hosting |
+| Streamlit Community Cloud | Application deployment |
 
-3. Create `.env` only if it does not exist; then edit it. This does not overwrite an existing key/password:
+## 🏗️ Project Structure
 
-   ```powershell
-   if (-not (Test-Path .env)) { Copy-Item .env.example .env }
-   notepad .env
-   ```
+```text
+AI_Invoice_Processing/
+│
+├── app.py
+├── config.py
+├── db.py
+├── services.py
+├── requirements.txt
+├── README.md
+│
+├── tests/
+│   ├── test_config.py
+│   ├── test_database.py
+│   └── test_services.py
+│
+├── data/
+├── .streamlit/
+│
+├── PROJECT_SETUP_GUIDE.html
+├── PROJECT_ARCHITECTURE_PRESENTATION.html
+└── GIT_SETUP_GUIDE.html
+```
 
-   Set `GEMINI_API_KEY`, `GEMINI_MODEL=gemini-4-hydrogen`, a unique `APP_PASSWORD`, and optionally `SQLITE_PATH=./data/invoices.db`.
-4. Start Streamlit:
+## ⚙️ Local Installation
 
-   ```powershell
-   python -m streamlit run app.py
-   ```
+### Prerequisites
+- Python 3.11 or newer
+- Git
+- Google Gemini API key
 
-5. Open the local URL printed by Streamlit (normally `http://localhost:8501`) and sign in with `APP_PASSWORD`.
+### 1. Clone the repository
 
-SQLite is stored at `SQLITE_PATH`. Local default: `./data/invoices.db`; Community Cloud default: `/tmp/invoices.db`. Back up demo records you need before changing or replacing files.
+```bash
+git clone https://github.com/thakurvarsha0109-tech/AI_Invoice_Processing.git
+cd AI_Invoice_Processing
+```
 
-## Deploy on Streamlit Community Cloud
+### 2. Create a virtual environment
 
-The app reads configuration from local `.env`, process environment variables, or Streamlit Community Cloud Secrets. The Cloud app must be deployed from a GitHub repository.
-
-1. Push the latest project files to your GitHub repository and branch.
-2. Sign in to Streamlit Community Cloud with GitHub and authorize access to the repository.
-3. Choose **Create app** and select your repository, branch `main`, and main file path `app.py`.
-4. In **Advanced settings**, choose Python 3.12 (or another compatible option).
-5. In the app's **Secrets** panel, paste TOML like this, replacing all placeholders:
-
-   ```toml
-   GEMINI_API_KEY = "paste-your-Gemini-key"
-   GEMINI_MODEL = "gemini-4-hydrogen"
-   APP_PASSWORD = "choose-a-strong-shared-demo-password"
-   APP_TIMEZONE = "Asia/Kolkata"
-   APPROVAL_MANAGER_LIMIT_INR = "10000"
-   APPROVAL_FINANCE_LIMIT_INR = "50000"
-   SQLITE_PATH = "/tmp/invoices.db"
-   ```
-
-   Keep the key/password in Streamlit Secrets, not GitHub. The app reads secrets through `st.secrets` on Community Cloud; database storage is SQLite-only.
-6. Click **Deploy**, wait for dependencies to install, open the generated app URL, and sign in with `APP_PASSWORD`.
-
-### SQLite on Community Cloud: important
-
-The app writes invoices to `SQLITE_PATH` (default `/tmp/invoices.db` on Community Cloud). Streamlit Community Cloud does not guarantee local file persistence, so that file may be reset after an app restart, rebuild, or platform lifecycle event. This deployment is for a workshop/demo with synthetic, disposable data. It is not suitable for records that must be retained.
-
-## GitHub sync
-
-This Downloads folder is the working copy. Streamlit Community Cloud deploys from GitHub, so push the latest project version before creating/updating the Cloud app. Never commit `.env`, local database files, or real invoices; `.gitignore` excludes them.
-
-## Troubleshooting
-
-- **Incorrect password:** use the exact `APP_PASSWORD` from local `.env` or Community Cloud Secrets; it is case-sensitive. Restart locally or reboot the Cloud app after changing it.
-- **Gemini 503:** temporary model-capacity issue; wait and retry later. If needed, set `GEMINI_MODEL` to another model available to your API project.
-- **SQLAlchemy says `table invoices already exists`:** update to the latest GitHub commit and reboot the app. Database startup is now locked across concurrent Streamlit sessions and retries the SQLite `already exists` race. The Community Cloud SQLite path defaults to `/tmp/invoices.db`; set `SQLITE_PATH` explicitly in Secrets if needed.
-- **Gemini authentication error:** verify the API key in the correct place and remove extra whitespace.
-- **Missing module during deploy:** check `requirements.txt`, push the change, then redeploy.
-- **Invoices disappear:** SQLite on Community Cloud is temporary; this is expected in the simplified SQLite-only setup.
-
-## Tests
+**Windows PowerShell:**
 
 ```powershell
+py -3 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+```
+
+### 3. Install dependencies
+
+```bash
+python -m pip install -r requirements.txt
+```
+
+### 4. Configure environment variables
+
+Create a `.env` file in the project root:
+
+```env
+GEMINI_API_KEY=your_gemini_api_key
+GEMINI_MODEL=gemini-4-hydrogen
+APP_PASSWORD=your_demo_password
+APP_TIMEZONE=Asia/Kolkata
+APPROVAL_MANAGER_LIMIT_INR=10000
+APPROVAL_FINANCE_LIMIT_INR=50000
+SQLITE_PATH=./data/invoices.db
+```
+
+Never commit `.env` or expose API keys publicly.
+
+### 5. Run the application
+
+```bash
+python -m streamlit run app.py
+```
+
+Open the local URL provided by Streamlit, usually:
+
+`http://localhost:8501`
+
+Sign in using the configured `APP_PASSWORD`.
+
+## ☁️ Deployment
+
+The application is deployed using **Streamlit Community Cloud**.
+
+- Repository: [GitHub Repository](https://github.com/thakurvarsha0109-tech/AI_Invoice_Processing)
+- Branch: `main`
+- Entry point: `app.py`
+- Live application: [Open AI Invoice Processing](https://aiinvoiceprocessing-varshathakur.streamlit.app/)
+
+Configure the following values under Streamlit Cloud → App Settings → Secrets:
+
+```toml
+GEMINI_API_KEY = "your_gemini_api_key"
+GEMINI_MODEL = "gemini-4-hydrogen"
+APP_PASSWORD = "your_demo_password"
+APP_TIMEZONE = "Asia/Kolkata"
+APPROVAL_MANAGER_LIMIT_INR = "10000"
+APPROVAL_FINANCE_LIMIT_INR = "50000"
+SQLITE_PATH = "/tmp/invoices.db"
+```
+
+Keep all credentials in Streamlit Secrets, never in GitHub.
+
+## 🧪 Running Tests
+
+Run the unit tests:
+
+```bash
 python -m unittest discover -s tests -v
+```
+
+Check Python syntax:
+
+```bash
 python -m compileall -q app.py config.py db.py services.py tests
 ```
 
-Tests mock Gemini calls and do not need a live API key.
+The tests mock Gemini requests and do not require a live API key.
+
+## 🔐 Security & Limitations
+
+- Use synthetic invoice documents only. Do not upload confidential or real financial documents.
+- Invoice content is sent to Google Gemini when AI extraction is requested.
+- Original uploaded documents and extracted raw text are not stored by the application.
+- SQLite on Streamlit Community Cloud uses temporary storage and may be reset after restarts or rebuilds.
+- The application uses a shared demo password, not individual user accounts.
+- GSTIN validation checks basic format only; it does not verify GST registration against government portals.
+- Approval lanes are demo suggestions, not official financial authorization.
+- The application does not initiate payments or provide accounting or tax advice.
+
+This project is intended for educational, demonstration, and portfolio purposes. It is not a production accounting or financial management system.
+
+## 👩‍💻 Author
+
+**Varsha Thakur**
+
+B.Tech Computer Science Engineering — Artificial Intelligence & Machine Learning
+
+- GitHub: [@thakurvarsha0109-tech](https://github.com/thakurvarsha0109-tech)
+- Project Repository: [AI Invoice Processing](https://github.com/thakurvarsha0109-tech/AI_Invoice_Processing)
+- Live Demo: [Streamlit Application](https://aiinvoiceprocessing-varshathakur.streamlit.app/)
+
+---
+
+⭐ If you find this project interesting, feel free to explore the repository and try the live demo using synthetic invoice data.
